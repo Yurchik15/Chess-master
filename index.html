@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101713"><title>CHESS MASTER</title>
+<style>
+:root{--bg:#0d1411;--panel:#17221c;--panel2:#202d25;--line:#304238;--text:#edf5ef;--muted:#9caf9f;--green:#70c58b;--green2:#284d36;--gold:#d8b56c;--sq-light:#e7e2cf;--sq-dark:#76977d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2a20,var(--bg) 62%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+body[data-bg="forest"]{--bg:#0c1712;--panel:#14271d;--panel2:#1d3628;--line:#315341}
+body[data-bg="midnight"]{--bg:#0d1020;--panel:#171c31;--panel2:#242c48;--line:#394666;--green:#86a8ff;--green2:#2b3c69}
+body[data-bg="slate"]{--bg:#11171c;--panel:#1b252d;--panel2:#283640;--line:#3b505c;--green:#80c6c2;--green2:#28514f}
+body[data-board="wood"]{--sq-light:#e9c99d;--sq-dark:#9a6748}body[data-board="blue"]{--sq-light:#dbe5ef;--sq-dark:#6688ad}body[data-board="classic"]{--sq-light:#f0d9b5;--sq-dark:#b58863}
+.app{max-width:900px;margin:auto;padding:15px 13px 36px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.brand{font-weight:900;letter-spacing:.12em;font-size:17px}.brand span{color:var(--green)}.topright{display:flex;align-items:center;gap:7px}.status{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:30px;padding:7px 9px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#d2a44b;margin-right:5px}.dot.ok{background:#70c58b}.dot.bad{background:#e07878}
+.screen{display:none}.screen.active{display:block}.hero{background:linear-gradient(120deg,#203a2a,#17251d);border:1px solid #385c42;border-radius:18px;padding:18px;margin-bottom:14px}.tag{color:var(--green);font-size:10px;font-weight:900;letter-spacing:.1em}.hero h1{font-size:27px;margin:5px 0}.muted{color:var(--muted);font-size:13px;line-height:1.5}.menuGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.menuCard{background:linear-gradient(145deg,var(--panel),#141d18);border:1px solid var(--line);border-radius:17px;padding:17px;text-align:left;color:var(--text);min-height:116px;cursor:pointer}.menuCard .ico{font-size:27px;display:block;margin-bottom:8px}.menuCard strong{display:block;font-size:16px}.menuCard span:last-child{font-size:12px;color:var(--muted)}
+.card{background:linear-gradient(145deg,var(--panel),#141d18);border:1px solid var(--line);border-radius:18px;padding:13px;box-shadow:0 12px 35px #0003;min-width:0}.pagehead{display:flex;align-items:center;gap:10px;margin:4px 0 13px}.pagehead h2{font-size:20px;margin:0;flex:1}.back{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:9px 12px;font-weight:800}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(230px,.85fr);gap:13px}.board-wrap{width:100%;max-width:540px;margin:auto;position:relative}.board{display:grid;grid-template-columns:repeat(8,1fr);overflow:hidden;border-radius:10px;border:2px solid #425347;aspect-ratio:1;position:relative}.sq{position:relative;display:grid;place-items:center;border:0;padding:0;min-width:0;aspect-ratio:1;font-size:clamp(25px,7vw,55px);line-height:1;cursor:pointer;background:transparent}.sq.light{background:var(--sq-light)}.sq.dark{background:var(--sq-dark)}.sq.sel{box-shadow:inset 0 0 0 5px #e7c65e}.sq.target:after{content:"";width:23%;height:23%;border-radius:50%;background:#173f2c88;position:absolute}.sq.capture:after{content:"";position:absolute;inset:5%;border:4px solid #173f2c99;border-radius:50%}.piece{position:relative;z-index:1;user-select:none}.piece.bold{font-family:"DejaVu Sans",serif;text-shadow:1px 2px 2px #172018;font-weight:900}.piece.minimal{font-family:"Segoe UI Symbol",serif;text-shadow:none;font-weight:400}.whitepiece{color:#fffdf4;text-shadow:1px 2px 2px #172018,-1px -1px 1px #172018}.blackpiece{color:#172018;text-shadow:0 1px 1px #f4f0dd}.coord{position:absolute;font-size:9px;font-weight:900;opacity:.75;left:4px;top:2px;color:#243529;z-index:2}.arrowLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}.moves{min-height:38px;background:#101914;border:1px solid var(--line);border-radius:10px;padding:9px;margin-top:10px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.btnrow{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}.btn{background:var(--green2);border:1px solid #467b55;color:#f1fff4;border-radius:11px;padding:10px 12px;font-weight:800;cursor:pointer}.btn.secondary{background:var(--panel2);border-color:var(--line);color:var(--text)}.btn:disabled{opacity:.4}.field{width:100%;background:#0e1712;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;margin:5px 0 10px;font:inherit}.field option{background:#152119}.info{background:#101914;border:1px solid var(--line);padding:11px;border-radius:12px;margin-top:10px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.settingGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.setting{background:#101914;border:1px solid var(--line);border-radius:12px;padding:9px}.setting label{display:block;font-size:11px;color:var(--muted)}.setting .field{margin-bottom:0}.clocks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.clock{background:#101914;border:1px solid var(--line);border-radius:12px;padding:9px;text-align:center}.clock.active{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}.clock small{display:block;color:var(--muted);font-size:11px}.clock strong{font-variant-numeric:tabular-nums;font-size:24px;letter-spacing:.04em}.lineList{max-height:110px;overflow:auto;font-size:12px;color:var(--muted);line-height:1.7}.hidden{display:none!important}
+@media(max-width:680px){.layout{grid-template-columns:1fr}.app{padding:11px 9px 28px}.sq{font-size:clamp(28px,10vw,50px)}.menuGrid{gap:8px}.menuCard{padding:13px;min-height:105px}.hero h1{font-size:24px}}
+</style>
+<style id="chess-inspired-refresh">
+:root{
+ --bg:#302e2b;--panel:#262421;--panel2:#3b3935;--line:#494640;
+ --text:#f1eee8;--muted:#aaa69e;--green:#81b64c;--green2:#62913b;
+ --sq-light:#ebecd0;--sq-dark:#779556;
+}
+body{background:#302e2b;color:var(--text);font-family:Arial,system-ui,sans-serif}
+.app{max-width:1160px;padding:18px 16px 42px}
+.top{background:#262421;border:1px solid #403d37;border-radius:14px;padding:12px 15px;margin-bottom:18px}
+.brand{font-size:19px;letter-spacing:.06em}.brand span{color:#9bc56b}
+.status{background:#1d1c1a;border-color:#45413b;color:#d2cec5}
+.back{background:#3b3935;border-color:#514d45}
+.hero{background:linear-gradient(120deg,#3d5930,#283a25);border:0;border-radius:12px;padding:24px;margin-bottom:16px}
+.hero h1{font-size:clamp(26px,4vw,38px);line-height:1.12}
+.tag{color:#c2e39c}
+.menuGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.menuCard{background:#262421;border:1px solid #403d37;border-radius:12px;min-height:125px;padding:18px;transition:transform .15s,border-color .15s}
+.menuCard:hover{transform:translateY(-2px);border-color:#779956}
+.menuCard .ico{font-size:25px;color:#a9ce7d}
+.card{background:#262421;border:1px solid #403d37;border-radius:12px;box-shadow:0 5px 18px #0002;padding:14px}
+.pagehead{margin:3px 0 15px}.pagehead h2{font-size:22px}
+.layout{grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:16px;align-items:start}
+.board-wrap{max-width:650px}
+.board{border:0;border-radius:4px;overflow:hidden;box-shadow:0 5px 20px #0005}
+.sq{border-radius:0;font-size:clamp(29px,6.5vw,62px)}
+.sq.light{background:#eeeed2}.sq.dark{background:#769656}
+.sq.sel{box-shadow:inset 0 0 0 5px #f6d64a}
+.sq.target:after{background:#263c1e88}
+.piece{filter:drop-shadow(0 1px 1px #0005)}
+.whitepiece{color:#fff;text-shadow:0 1px 2px #333,1px 2px 2px #333}
+.blackpiece{color:#25231f;text-shadow:0 1px 1px #f7f3df}
+.clocks{gap:10px;margin-bottom:12px}
+.clock{background:#1b1a18;border:2px solid #45413b;border-radius:9px;padding:10px}
+.clock.active{background:#779556;border-color:#9fc875;color:#fff;box-shadow:none}
+.clock.active small{color:#f1f5e9}
+.clock strong{font-size:clamp(24px,4vw,31px);font-weight:800}
+.moves{background:#1b1a18;border-color:#403d37;color:#c9c5bd}
+.btn{background:#779556;border:0;color:#fff;border-radius:8px;padding:11px 15px}
+.btn:hover{background:#8eae67}
+.btn.secondary{background:#3b3935;border:1px solid #514d45;color:#f1eee8}
+.field{background:#1d1c1a;border-color:#4b4740;border-radius:8px}
+.info,.setting{background:#1d1c1a;border-color:#403d37;border-radius:9px}
+.setting label{color:#b7b2a8}
+.statCard{background:#1d1c1a}
+@media(max-width:760px){
+ .app{padding:9px 8px 28px}
+ .menuGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .menuCard{min-height:112px;padding:13px}
+ .layout{grid-template-columns:1fr}
+ .board-wrap{max-width:100%}
+ .card{padding:11px}
+}
+@media(min-width:761px){
+ #botScreen .layout>.card{position:sticky;top:12px}
+}
+</style>
+
+</head>
+<body data-bg="dark" data-board="green" data-pieces="classic">
+<main class="app">
+<header class="top"><div class="brand">♟ CHESS <span>MASTER</span></div><div class="topright"><span class="status" id="engineStatus"><i class="dot"></i>Stockfish: загрузка</span><button class="back" id="homeBtn" title="Главная">⌂</button></div></header>
+
+<section class="screen active" id="homeScreen">
+ <div class="hero"><div class="tag">CHESS TRAINING · V0.4</div><h1>Тренируйся умнее.<br>Играй сильнее.</h1><div class="muted">Твой шахматный тренажёр: игра, тактика, дебюты и анализ.</div></div>
+ <div class="menuGrid">
+  <button class="menuCard" data-go="bot"><span class="ico">♟</span><strong>Игра с ботом</strong><span>Сложность, контроль времени и часы</span></button>
+  <button class="menuCard" data-go="puzzle"><span class="ico">◆</span><strong>Задачи</strong><span>Тактика и поиск лучшего хода</span></button>
+  <button class="menuCard" data-go="opening"><span class="ico">▤</span><strong>Изучение дебютов</strong><span>Повторяй планы за обе стороны</span></button>
+  <button class="menuCard" data-go="analysis"><span class="ico">⌕</span><strong>Анализ партий</strong><span>Загрузи PGN и разбери ходы</span></button>
+  <button class="menuCard" data-go="settings"><span class="ico">⚙</span><strong>Настройки</strong><span>Фон, доска, фигуры и стрелки</span></button>
+  <button class="menuCard" data-go="stats"><span class="ico">▥</span><strong>Моя статистика</strong><span>Сыгранные партии и результаты</span></button>
+ </div>
+ <div class="info" id="homeNotice">Stockfish подключается. Для первого запуска нужен интернет.</div>
+</section>
+
+<section class="screen" id="botScreen">
+ <div class="pagehead"><button class="back" data-back>← Назад</button><h2>Игра с ботом</h2></div>
+ <div class="layout"><div class="card">
+  <div class="clocks"><div class="clock" id="whiteClock"><small>БЕЛЫЕ</small><strong id="whiteTime">10:00</strong></div><div class="clock" id="blackClock"><small>ЧЁРНЫЕ</small><strong id="blackTime">10:00</strong></div></div>
+  <div class="board-wrap"><div class="board" id="botBoard"></div><svg class="arrowLayer" id="botArrow" viewBox="0 0 800 800"></svg></div>
+  <div class="moves" id="botMoves">Выбери фигуру и клетку назначения.</div>
+  <div class="btnrow"><button class="btn secondary" id="botUndo">↶ Назад</button><button class="btn secondary" id="botReset">↻ Заново</button><button class="btn" id="botHint">Подсказка</button></div>
+  <div class="lineList" id="botHistory"></div>
+ </div><aside class="card">
+  <h2>Параметры партии</h2><label class="muted">Контроль времени</label><select class="field" id="timePreset"><option value="1+0">Пуля · 1+0</option><option value="2+1">Пуля · 2+1</option><option value="3+0">Блиц · 3+0</option><option value="3+2">Блиц · 3+2</option><option value="5+0">Блиц · 5+0</option><option value="10+0" selected>Рапид · 10+0</option><option value="15+10">Рапид · 15+10</option><option value="custom">Своё время</option></select>
+  <div id="customTime" class="settingGrid hidden"><div class="setting"><label>Минуты</label><input class="field" id="customMinutes" type="number" min="1" max="180" value="10"></div><div class="setting"><label>Добавление, сек.</label><input class="field" id="customIncrement" type="number" min="0" max="60" value="0"></div></div>
+  <label class="muted">Сложность бота</label><select class="field" id="botLevel"><option value="4">Начальный</option><option value="7">Любитель</option><option value="10" selected>Средний</option><option value="14">Сильный</option><option value="18">Эксперт</option></select>
+  <label class="muted">Играть за</label><select class="field" id="botColor"><option value="w">Белых</option><option value="b">Чёрных</option></select>
+  <button class="btn" id="startBot">Начать новую партию</button>
+  <div class="info" id="botInfo">Выбери время и сторону. Часы начнут отсчёт после первого хода.</div>
+ </aside></div>
+</section>
+
+<section class="screen" id="puzzleScreen">
+ <div class="pagehead"><button class="back" data-back>← Назад</button><h2>Тактические задачи</h2></div>
+ <div class="layout"><div class="card"><div class="board-wrap"><div class="board" id="puzzleBoard"></div><svg class="arrowLayer" id="puzzleArrow" viewBox="0 0 800 800"></svg></div><div class="moves" id="puzzleMoves"></div><div class="btnrow"><button class="btn secondary" id="puzzleUndo">↶ Отменить</button><button class="btn" id="puzzleHint">Подсказка</button></div></div>
+ <aside class="card"><label class="muted">Тема задачи</label><select class="field" id="puzzleTheme"><option value="tactic">Тактическая позиция</option><option value="center">Центр и развитие</option><option value="endgame">Эндшпиль</option></select><div class="info" id="puzzleText">Найди лучший ход в позиции.</div><button class="btn" id="newPuzzle">Новая задача</button><div class="info" id="puzzleResult">После хода Stockfish проверит идею и подскажет, что можно улучшить.</div></aside></div>
+</section>
+
+<section class="screen" id="openingScreen">
+ <div class="pagehead"><button class="back" data-back>← Назад</button><h2>Изучение дебютов</h2></div>
+ <div class="layout"><div class="card"><div class="board-wrap"><div class="board" id="openingBoard"></div></div><div class="moves" id="openingMoves"></div><div class="btnrow"><button class="btn secondary" id="openingBack">← Ход назад</button><button class="btn" id="openingReset">Начать заново</button></div></div>
+ <aside class="card"><label class="muted">Выбери дебют</label><select class="field" id="openingPick"><option value="italian">Итальянская партия</option><option value="sicilian">Сицилианская защита</option><option value="spanish">Испанская партия</option><option value="queens">Ферзевый гамбит</option><option value="french">Французская защита</option></select><label class="muted">Тренироваться за</label><select class="field" id="openingSide"><option value="w">Белых</option><option value="b">Чёрных</option></select><div class="info" id="openingText">Сыграй следующий ход из линии. После правильного ответа соперник сделает ответный ход.</div><div class="btnrow"><button class="btn" id="openingHint">Показать следующий ход</button></div></aside></div>
+</section>
+
+<section class="screen" id="analysisScreen">
+ <div class="pagehead"><button class="back" data-back>← Назад</button><h2>Анализ партий</h2></div>
+ <div class="card"><p class="muted">Вставь PGN своей партии. Затем перемещайся по ходам и запускай анализ выбранной позиции.</p><textarea class="field" id="pgn" rows="5" placeholder='[Event "Casual"]&#10;1. e4 e5 2. Nf3 Nc6 3. Bc4'></textarea><button class="btn" id="loadPgn">Загрузить PGN</button>
+ <div class="layout" style="margin-top:12px"><div><div class="board-wrap"><div class="board" id="analysisBoard"></div><svg class="arrowLayer" id="analysisArrow" viewBox="0 0 800 800"></svg></div><div class="btnrow"><button class="btn secondary" id="analysisPrev">← Назад</button><button class="btn secondary" id="analysisNext">Вперёд →</button></div></div><div><div class="info" id="analysisInfo">Партия ещё не загружена.</div><button class="btn" id="analyzePosition">Анализ позиции</button></div></div></div>
+</section>
+
+<section class="screen" id="settingsScreen">
+ <div class="pagehead"><button class="back" data-back>← Назад</button><h2>Настройки</h2></div>
+ <div class="card"><h3>Оформление приложения</h3><div class="settingGrid">
+  <div class="setting"><label>Фон</label><select class="field" id="bgPick"><option value="dark">Тёмный лес</option><option value="forest">Зелёный</option><option value="midnight">Полночь</option><option value="slate">Графит</option></select></div>
+  <div class="setting"><label>Цвет доски</label><select class="field" id="boardPick"><option value="green">Зелёная</option><option value="classic">Классическая</option><option value="wood">Дерево</option><option value="blue">Синяя</option></select></div>
+  <div class="setting"><label>Стиль фигур</label><select class="field" id="piecesPick"><option value="classic">Классические</option><option value="bold">Контрастные</option><option value="minimal">Минималистичные</option></select></div>
+  <div class="setting"><label>Показывать стрелку Stockfish</label><select class="field" id="arrowPick"><option value="yes">Да</option><option value="no">Нет</option></select></div>
+ </div><div class="info">Выбор применяется сразу. В дальнейших обновлениях добавим отдельные наборы SVG-фигур и больше вариантов доски.</div></div>
+</section>
+
+<section class="screen" id="statsScreen">
+ <div class="pagehead"><button class="back" data-back>← Назад</button><h2>Моя статистика</h2></div>
+ <div class="card"><div class="settingGrid"><div class="setting"><label>Сыграно партий</label><h2 id="statPlayed">0</h2></div><div class="setting"><label>Победы</label><h2 id="statWins">0</h2></div><div class="setting"><label>Поражения</label><h2 id="statLosses">0</h2></div><div class="setting"><label>Ничьи</label><h2 id="statDraws">0</h2></div></div><p class="muted">Статистика учебных партий сохраняется на этом устройстве.</p></div>
+</section>
+<div class="muted" style="text-align:center;margin-top:15px">Учебный прототип · Stockfish 19 Lite Single · Интернет нужен для первой загрузки движка.</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const engineURL='https://unpkg.com/stockfish@19.0.1/bin/stockfish-19-lite-single.js';
+const wasmURL='https://unpkg.com/stockfish@19.0.1/bin/stockfish-19-lite-single.wasm';
+let engine=null,engineReady=false,engineBusy=false,engineJob=null,engineTimer=null;
+let screen='home',previousScreen='home',game=new Chess(),selected=null,botStarted=false,clockOn=false,clockSide='w',clockInterval=null,remaining={w:600000,b:600000},increment=0,lastTick=0,finishedRecorded=false;
+let puzzle=new Chess(),puzzleBest=null,puzzleMove=null,openingGame=new Chess(),openingIdx=0,openingLine=[],analysisMoves=[],analysisCursor=0,analysisLoaded=false;
+const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
+const lines={
+italian:{name:'Итальянская партия',m:[['e4','Контроль центра и открытие линий для слона и ферзя.'],['e5','Чёрные оспаривают центр.'],['Nf3','Развитие коня с темпом.'],['Nc6','Защита пешки e5.'],['Bc4','Давление на слабое поле f7.'],['Bc5','Развитие слона и борьба за центр.'],['c3','Подготовка продвижения d4.'],['Nf6','Развитие с атакой на e4.']]},
+sicilian:{name:'Сицилианская защита',m:[['e4','Белые занимают центр.'],['c5','Чёрные атакуют центр с фланга.'],['Nf3','Развитие и подготовка d4.'],['d6','Контроль e5 и поддержка c5.'],['d4','Вскрытие центра.'],['cxd4','Размен центральной пешки.'],['Nxd4','Конь занимает центральное поле.'],['Nf6','Развитие с давлением на e4.']]},
+spanish:{name:'Испанская партия',m:[['e4','Занимаем центр.'],['e5','Ответ в центре.'],['Nf3','Нападение на e5 и развитие.'],['Nc6','Защита пешки.'],['Bb5','Давление на коня c6.'],['a6','Вопрос слону.'],['Ba4','Слон сохраняет диагональ.'],['Nf6','Развитие и давление на e4.']]},
+queens:{name:'Ферзевый гамбит',m:[['d4','Контроль центра.'],['d5','Чёрные занимают центральное поле.'],['c4','Предложение пешки ради давления на центр.'],['e6','Укрепление пешки d5.'],['Nc3','Развитие и давление на d5.'],['Nf6','Развитие коня.']]},
+french:{name:'Французская защита',m:[['e4','Белые занимают центр.'],['e6','Подготовка d5 и прочной пешечной цепи.'],['d4','Белые укрепляют центр.'],['d5','Чёрные оспаривают центр.'],['Nc3','Развитие и защита e4.'],['Bb4','Связка коня c3.']]}
+};
+const puzzles=[
+{fen:'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 3',theme:'tactic',text:'Открытая позиция: найди активное развитие с темпом.'},
+{fen:'rnbqkbnr/ppp2ppp/4p3/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 3',theme:'center',text:'Найди сильный план за белых и подумай о центральных полях.'},
+{fen:'8/5pk1/6p1/8/8/6P1/5PK1/8 w - - 0 1',theme:'endgame',text:'Простой королевский эндшпиль: выбери полезный план.'}
+];
+function say(t){$('botInfo').textContent=t}
+function setEngineStatus(t,kind){$('engineStatus').innerHTML='<i class="dot '+(kind||'')+'"></i>'+t;$('homeNotice').textContent=t}
+function showScreen(name){previousScreen=screen;screen=name;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===name+'Screen'));if(name==='stats')renderStats();if(name==='bot')drawBoard('botBoard',game,'botArrow');if(name==='puzzle')drawBoard('puzzleBoard',puzzle,'puzzleArrow');if(name==='opening')drawBoard('openingBoard',openingGame);if(name==='analysis')drawAnalysis();window.scrollTo(0,0)}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const n=b.dataset.go;showScreen(n);if(n==='bot'&&!botStarted)startBotGame();if(n==='puzzle')loadPuzzle();if(n==='opening')loadOpening()});
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showScreen('home'));$('homeBtn').onclick=()=>showScreen('home');
+
+const engineBase='https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/';
+let engineFallbackTried=false;
+function launchEngine(useAsm=false){
+  try{
+    if(engine){try{engine.terminate()}catch(e){}}
+    engineReady=false;engineBusy=false;engineJob=null;
+    const jsFile=useAsm?'stockfish-19-asm.js':'stockfish-19-lite-single.js';
+    const wasmFile='stockfish-19-lite-single.wasm';
+    const workerCode=useAsm
+      ? `importScripts('${engineBase+jsFile}');`
+      : `self.Module={locateFile:function(path){return path.endsWith('.wasm')?'${engineBase+wasmFile}':path;}};importScripts('${engineBase+jsFile}');`;
+    const blob=new Blob([workerCode],{type:'text/javascript'});
+    const blobUrl=URL.createObjectURL(blob);
+    engine=new Worker(blobUrl);
+    engine.onmessage=e=>engineMessage(String(e.data));
+    engine.onerror=e=>{
+      engineReady=false;
+      setEngineStatus('Stockfish: ошибка загрузки','bad');
+      $('homeNotice').textContent='Браузер не смог запустить файл движка. Попробуй открыть приложение в Chrome и проверить интернет. '+(e.message||'');
+    };
+    engine.onmessageerror=()=>{
+      setEngineStatus('Stockfish: ошибка обмена','bad');
+      $('homeNotice').textContent='Браузер запустил движок, но не смог прочитать его ответ.';
+    };
+    engine.postMessage('uci');
+    engineTimer=setTimeout(()=>{
+      if(!engineReady){
+        if(!useAsm&&!engineFallbackTried){
+          engineFallbackTried=true;
+          setEngineStatus('Stockfish: пробую запасной запуск…','');
+          launchEngine(true);
+        }else{
+          setEngineStatus('Stockfish: нет ответа','bad');
+          $('homeNotice').textContent='Оба варианта движка не ответили. Возможно, браузер ограничивает Worker при открытии HTML-файла напрямую. Нужен запуск страницы через HTTPS.';
+        }
+      }
+    },18000);
+  }catch(e){
+    setEngineStatus('Stockfish: недоступен','bad');
+    $('homeNotice').textContent='Не удалось создать Worker: '+(e.message||'ошибка браузера');
+  }
+}
+function initEngine(){
+  clearTimeout(engineTimer);
+  engineFallbackTried=false;
+  setEngineStatus('Stockfish: загрузка…','');
+  launchEngine(false);
+}
+
+function engineMessage(line){if(line==='uciok'){clearTimeout(engineTimer);engine.postMessage('isready');return}if(line==='readyok'){engineReady=true;clearTimeout(engineTimer);setEngineStatus('Stockfish: готов','ok');$('homeNotice').textContent='Stockfish подключён. Можно запускать игру и анализ.';return}if(line.startsWith('info ')){if(engineJob){const cp=line.match(/score cp (-?\d+)/),mate=line.match(/score mate (-?\d+)/);if(cp)engineJob.eval=(Number(cp[1])/100).toFixed(2);if(mate)engineJob.eval='мат '+mate[1];const pv=line.match(/ pv (.+)$/);if(pv)engineJob.pv=pv[1]}return}if(line.startsWith('bestmove')){const job=engineJob;engineJob=null;engineBusy=false;if(job)job(line.split(' ')[1],job.eval||null,job.pv||'')}}
+function analyze(fen,depth,cb){if(!engineReady){cb(null,'Stockfish не подключён',null);return}if(engineBusy){engine.postMessage('stop');engineBusy=false;engineJob=null}engineBusy=true;engineJob=cb;engine.postMessage('position fen '+fen);engine.postMessage('go depth '+depth)}
+function arrowSvg(id,move){const svg=$(id);if(!svg)return;svg.innerHTML='';if(!move||$('arrowPick')?.value==='no')return;const file=s=>s.charCodeAt(0)-97,rank=s=>8-Number(s[1]);const x1=file(move.slice(0,2))*100+50,y1=rank(move.slice(0,2))*100+50,x2=file(move.slice(2,4))*100+50,y2=rank(move.slice(2,4))*100+50;svg.innerHTML=`<defs><marker id="arr${id}" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#f3c94f"/></marker></defs><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f3c94f" stroke-width="13" stroke-linecap="round" opacity=".88" marker-end="url(#arr${id})"/>`}
+function drawBoard(id,g,arrowId){const el=$(id);if(!el)return;el.innerHTML='';const b=g.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){const sq=String.fromCharCode(97+c)+(8-r),p=b[r][c],btn=document.createElement('button');btn.className='sq '+((r+c)%2?'dark':'light')+(selected===sq&&g===game?' sel':'');btn.innerHTML=(p?`<span class="piece ${document.body.dataset.pieces||'classic'} ${p.color==='w'?'whitepiece':'blackpiece'}">${glyph[p.color+p.type]}</span>`:'')+(c===0?`<span class="coord">${8-r}</span>`:'');if(selected&&g===game&&game.moves({square:selected,verbose:true}).some(m=>m.to===sq))btn.classList.add(p?'capture':'target');btn.onclick=()=>{if(g===game)tapBot(sq);else if(g===puzzle)tapPuzzle(sq);else if(g===openingGame)tapOpening(sq)};el.append(btn)}if(arrowId)arrowSvg(arrowId,window[arrowId+'Move']||null)}
+function tapBot(sq){if(engineBusy||game.game_over()||!botStarted)return;const p=game.get(sq);if(selected){const m=game.moves({square:selected,verbose:true}).find(x=>x.to===sq);if(m){const from=selected;const made=game.move({from,to:sq,promotion:'q'});selected=null;if(made){if(!clockOn){clockOn=true;clockSide=game.turn();lastTick=Date.now();startClock()}else switchClock(game.turn());drawBot();if(game.game_over())finishGame();else if(game.turn()!==$('botColor').value)botReply()}return}}selected=(p&&p.color===game.turn()&&p.color===$('botColor').value)?sq:null;drawBot()}
+function getClockSettings(){let v=$('timePreset').value;if(v==='custom')return {mins:Math.max(1,Number($('customMinutes').value)||10),inc:Math.max(0,Number($('customIncrement').value)||0)};const a=v.split('+');return {mins:Number(a[0]),inc:Number(a[1])}}
+function startBotGame(){game=new Chess();selected=null;window.botArrowMove=null;arrowSvg('botArrow',null);const t=getClockSettings();remaining={w:t.mins*60000,b:t.mins*60000};increment=t.inc*1000;clockOn=false;clockSide='w';botStarted=true;finishedRecorded=false;clearInterval(clockInterval);drawBot();updateClockUI();say('Партия готова. Часы стартуют после первого хода.');if($('botColor').value==='b')botReply()}
+function startClock(){clearInterval(clockInterval);clockInterval=setInterval(()=>{if(!clockOn||game.game_over())return;const now=Date.now(),delta=now-lastTick;lastTick=now;remaining[clockSide]-=delta;if(remaining[clockSide]<=0){remaining[clockSide]=0;clockOn=false;clearInterval(clockInterval);say('Время вышло! Победили '+(clockSide==='w'?'чёрные':'белые')+'.');finishGame(true)}updateClockUI()},100)}
+function switchClock(side){if(clockOn)remaining[clockSide]+=increment;clockSide=side;lastTick=Date.now();updateClockUI()}
+function fmt(ms){let s=Math.ceil(ms/1000),m=Math.floor(s/60);s%=60;return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function updateClockUI(){$('whiteTime').textContent=fmt(remaining.w);$('blackTime').textContent=fmt(remaining.b);$('whiteClock').classList.toggle('active',clockOn&&clockSide==='w');$('blackClock').classList.toggle('active',clockOn&&clockSide==='b')}
+function drawBot(){$('botMoves').textContent=game.history().length?game.history().join('  '):'Выбери фигуру и клетку назначения.';$('botHistory').textContent=game.history().length?'Ходы: '+game.history().map((m,i)=>(i%2===0?(Math.floor(i/2)+1)+'. ':'')+m).join('  '):'';drawBoard('botBoard',game,'botArrow')}
+function botReply(){if(!engineReady){say('Stockfish ещё не загрузился — ответ бота пока недоступен.');return}say('Stockfish рассчитывает ход…');analyze(game.fen(),Number($('botLevel').value),(best,ev)=>{if(!best||best==='(none)'){finishGame();return}const made=game.move({from:best.slice(0,2),to:best.slice(2,4),promotion:best[4]||'q'});if(made){if(!clockOn){clockOn=true;clockSide=game.turn();lastTick=Date.now();startClock()}else switchClock(game.turn());drawBot();say('Stockfish сыграл '+made.san+(ev?' · оценка '+ev:'')+'.');if(game.game_over())finishGame()}})}
+function finishGame(timeout=false){clockOn=false;clearInterval(clockInterval);if(finishedRecorded)return;finishedRecorded=true;let stats=JSON.parse(localStorage.getItem('cmStats')||'{"played":0,"wins":0,"losses":0,"draws":0}');stats.played++;if(timeout){if(clockSide!==$('botColor').value)stats.wins++;else stats.losses++}else if(game.in_checkmate()){if(game.turn()===$('botColor').value)stats.wins++;else stats.losses++}else stats.draws++;localStorage.setItem('cmStats',JSON.stringify(stats));updateClockUI();say(game.in_checkmate()?'Мат! Партия завершена.':game.in_draw()?'Ничья.':'Партия завершена.')}
+$('startBot').onclick=startBotGame;$('timePreset').onchange=()=>{$('customTime').classList.toggle('hidden',$('timePreset').value!=='custom')};$('botColor').onchange=()=>{};$('botReset').onclick=startBotGame;$('botUndo').onclick=()=>{if(game.history().length){game.undo();if(game.history().length&&game.turn()!==$('botColor').value)game.undo();clockOn=false;clearInterval(clockInterval);selected=null;drawBot();updateClockUI();say('Ходы отменены. Часы остановлены до следующего хода.')}};$('botHint').onclick=()=>analyze(game.fen(),13,(best,ev)=>{window.botArrowMove=best;arrowSvg('botArrow',best);say(best?'Рекомендация Stockfish: '+best+(ev?' · оценка '+ev:''):'Нет лучшего хода.')});
+function loadPuzzle(){const theme=$('puzzleTheme').value;const candidates=puzzles.filter(p=>theme==='tactic'?p.theme==='tactic':theme==='center'?p.theme==='center':p.theme==='endgame');const p=candidates[0]||puzzles[0];puzzle=new Chess(p.fen);selected=null;puzzleBest=null;window.puzzleArrowMove=null;arrowSvg('puzzleArrow',null);$('puzzleText').textContent=p.text;$('puzzleResult').textContent='Получаем рекомендацию движка…';drawBoard('puzzleBoard',puzzle,'puzzleArrow');analyze(puzzle.fen(),13,(best)=>{puzzleBest=best;$('puzzleResult').textContent='Твой ход. После попытки сравним его с выбором Stockfish.'})}
+function tapPuzzle(sq){if(engineBusy||puzzle.game_over())return;const p=puzzle.get(sq);if(selected){const m=puzzle.moves({square:selected,verbose:true}).find(x=>x.to===sq);if(m){const from=selected,made=puzzle.move({from,to:sq,promotion:'q'});selected=null;if(made){drawBoard('puzzleBoard',puzzle,'puzzleArrow');const attempt=from+sq+(made.promotion||'');$('puzzleResult').textContent=attempt===puzzleBest?'Верно! Это ход, выбранный Stockfish.':'Легальный ход, но Stockfish рекомендует '+(puzzleBest||'другой ход')+'. Попробуй снова.'}return}}selected=p&&p.color===puzzle.turn()?sq:null;drawBoard('puzzleBoard',puzzle,'puzzleArrow')}
+$('newPuzzle').onclick=loadPuzzle;$('puzzleTheme').onchange=loadPuzzle;$('puzzleUndo').onclick=()=>{if(puzzle.history().length){puzzle.undo();selected=null;drawBoard('puzzleBoard',puzzle,'puzzleArrow');$('puzzleResult').textContent='Ход отменён.'}};$('puzzleHint').onclick=()=>{if(puzzleBest){arrowSvg('puzzleArrow',puzzleBest);$('puzzleResult').textContent='Подсказка: '+puzzleBest+'. Посмотри на эту идею, затем попробуй объяснить её.'}else $('puzzleResult').textContent='Движок ещё не готов.'};
+function loadOpening(){const o=lines[$('openingPick').value];openingLine=o.m;openingGame=new Chess();openingIdx=0;selected=null;if($('openingSide').value==='b'){openingGame.move(openingLine[0][0]);openingIdx=1}$('openingText').textContent=o.name+'. Найди следующий ход за выбранную сторону.';drawBoard('openingBoard',openingGame)}
+function tapOpening(sq){const p=openingGame.get(sq);if(selected){const m=openingGame.moves({square:selected,verbose:true}).find(x=>x.to===sq);if(m){const made=openingGame.move({from:selected,to:sq,promotion:'q'});selected=null;if(made){const expected=openingLine[openingIdx];if(expected&&made.san===expected[0]){openingIdx++;$('openingText').textContent='Верно: '+made.san+'. '+expected[1];if(openingIdx<openingLine.length){const reply=openingLine[openingIdx];const ans=openingGame.move(reply[0]);if(ans){openingIdx++;$('openingText').textContent+=' Ответ соперника: '+ans.san+'. '+reply[1]}}}else{$('openingText').textContent='В этой учебной линии ожидался '+(expected?expected[0]:'конец линии')+'. Можно отменить ход и повторить.';openingGame.undo()}drawBoard('openingBoard',openingGame)}return}}selected=p&&p.color===openingGame.turn()?sq:null;drawBoard('openingBoard',openingGame)}
+$('openingPick').onchange=loadOpening;$('openingSide').onchange=loadOpening;$('openingReset').onclick=loadOpening;$('openingBack').onclick=()=>{if(openingGame.history().length){openingGame.undo();openingIdx=Math.max(0,openingIdx-1);drawBoard('openingBoard',openingGame)}};$('openingHint').onclick=()=>{const x=openingLine[openingIdx];$('openingText').textContent=x?'Следующий ход: '+x[0]+'. '+x[1]:'Линия завершена. Отличная работа!'};
+function loadPGN(){try{const g=new Chess();if(!g.load_pgn($('pgn').value))throw Error();analysisMoves=g.history();analysisLoaded=true;analysisCursor=analysisMoves.length;drawAnalysis();$('analysisInfo').textContent='Загружено '+analysisMoves.length+' полуходов. Перемещайся по партии и анализируй выбранную позицию.'}catch(e){$('analysisInfo').textContent='Не удалось прочитать PGN. Проверь формат записи.'}}
+function getAnalysisGame(){const g=new Chess();for(let i=0;i<analysisCursor;i++)g.move(analysisMoves[i]);return g}
+function drawAnalysis(){if(!analysisLoaded)return;const g=getAnalysisGame();drawBoard('analysisBoard',g,'analysisArrow');$('analysisInfo').textContent='Позиция после '+analysisCursor+' из '+analysisMoves.length+' полуходов.'}
+$('loadPgn').onclick=loadPGN;$('analysisPrev').onclick=()=>{if(analysisLoaded){analysisCursor=Math.max(0,analysisCursor-1);drawAnalysis()}};$('analysisNext').onclick=()=>{if(analysisLoaded){analysisCursor=Math.min(analysisMoves.length,analysisCursor+1);drawAnalysis()}};$('analyzePosition').onclick=()=>{if(!analysisLoaded)return;$('analysisInfo').textContent='Stockfish анализирует…';const g=getAnalysisGame();analyze(g.fen(),15,(best,ev,pv)=>{window.analysisArrowMove=best;arrowSvg('analysisArrow',best);$('analysisInfo').textContent='Лучший ход: '+best+(ev?' · оценка '+ev:'')+(pv?' · вариант: '+pv:'')})};
+function renderStats(){const s=JSON.parse(localStorage.getItem('cmStats')||'{"played":0,"wins":0,"losses":0,"draws":0}');$('statPlayed').textContent=s.played;$('statWins').textContent=s.wins;$('statLosses').textContent=s.losses;$('statDraws').textContent=s.draws}
+function applySettings(){document.body.dataset.bg=$('bgPick').value;document.body.dataset.board=$('boardPick').value;document.body.dataset.pieces=$('piecesPick').value;localStorage.setItem('cmPrefs',JSON.stringify({bg:$('bgPick').value,board:$('boardPick').value,pieces:$('piecesPick').value,arrow:$('arrowPick').value}));drawBot();drawBoard('puzzleBoard',puzzle,'puzzleArrow');drawBoard('openingBoard',openingGame);if(analysisLoaded)drawAnalysis()}
+['bgPick','boardPick','piecesPick','arrowPick'].forEach(id=>$(id).onchange=applySettings);
+function loadSettings(){const s=JSON.parse(localStorage.getItem('cmPrefs')||'{}');for(const id of ['bgPick','boardPick','piecesPick','arrowPick'])if(s[id])$(id).value=s[id];applySettings()}
+$('retryEngine')?.addEventListener('click',initEngine);
+const retry=document.createElement('button');retry.className='btn secondary';retry.textContent='↻ Повторить загрузку Stockfish';retry.onclick=()=>{try{engine?.terminate()}catch(e){}engineReady=false;initEngine()};$('settingsScreen').querySelector('.card').append(retry);
+loadSettings();drawBot();initEngine();
+})();
+</script></body></html>
